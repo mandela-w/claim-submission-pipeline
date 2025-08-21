@@ -1,0 +1,135 @@
+[
+  {
+    "claim_id": "A125",
+    "source_system": "alpha",
+    "patient_id": null,
+    "procedure_code": "99215",
+    "denial_reason": "authorization expired",
+    "status": "denied",
+    "submitted_at": "2025-07-05",
+    "days_since_submission": 25,
+    "rejection_reasons": [
+      "Patient ID is null or empty",
+      "Denial reason is not retryable (classified as 'non_retryable' via known_mapping)"
+    ],
+    "criteria_results": {
+      "status_check": "PASS",
+      "patient_id_check": "FAIL",
+      "date_check": "PASS",
+      "denial_reason_check": "FAIL"
+    },
+    "classification_details": {
+      "classification": "non_retryable",
+      "confidence": "high",
+      "method": "known_mapping"
+    },
+    "rejection_timestamp": "2025-08-20T15:30:43.919273",
+    "rejection_category": "MISSING_PATIENT_ID"
+  },
+  {
+    "claim_id": "A126",
+    "source_system": "alpha",
+    "patient_id": "P003",
+    "procedure_code": "99381",
+    "denial_reason": null,
+    "status": "approved",
+    "submitted_at": "2025-07-15",
+    "days_since_submission": 15,
+    "rejection_reasons": [
+      "Status is not 'denied'",
+      "Denial reason is not retryable (classified as 'unknown' via null_value)"
+    ],
+    "criteria_results": {
+      "status_check": "FAIL",
+      "patient_id_check": "PASS",
+      "date_check": "PASS",
+      "denial_reason_check": "FAIL"
+    },
+    "classification_details": {
+      "classification": "unknown",
+      "confidence": "high",
+      "method": "null_value"
+    },
+    "rejection_timestamp": "2025-08-20T15:30:43.919748",
+    "rejection_category": "WRONG_STATUS"
+  },
+  {
+    "claim_id": "B987",
+    "source_system": "beta",
+    "patient_id": "P010",
+    "procedure_code": "99213",
+    "denial_reason": "incorrect provider type",
+    "status": "denied",
+    "submitted_at": "2025-07-03",
+    "days_since_submission": 27,
+    "rejection_reasons": [
+      "Denial reason is not retryable (classified as 'non_retryable' via known_mapping)"
+    ],
+    "criteria_results": {
+      "status_check": "PASS",
+      "patient_id_check": "PASS",
+      "date_check": "PASS",
+      "denial_reason_check": "FAIL"
+    },
+    "classification_details": {
+      "classification": "non_retryable",
+      "confidence": "high",
+      "method": "known_mapping"
+    },
+    "rejection_timestamp": "2025-08-20T15:30:43.920887",
+    "rejection_category": "NON_RETRYABLE_REASON"
+  },
+  {
+    "claim_id": "B989",
+    "source_system": "beta",
+    "patient_id": "P012",
+    "procedure_code": "99215",
+    "denial_reason": null,
+    "status": "approved",
+    "submitted_at": "2025-07-10",
+    "days_since_submission": 20,
+    "rejection_reasons": [
+      "Status is not 'denied'",
+      "Denial reason is not retryable (classified as 'unknown' via null_value)"
+    ],
+    "criteria_results": {
+      "status_check": "FAIL",
+      "patient_id_check": "PASS",
+      "date_check": "PASS",
+      "denial_reason_check": "FAIL"
+    },
+    "classification_details": {
+      "classification": "unknown",
+      "confidence": "high",
+      "method": "null_value"
+    },
+    "rejection_timestamp": "2025-08-20T15:30:43.921897",
+    "rejection_category": "WRONG_STATUS"
+  },
+  {
+    "claim_id": "B990",
+    "source_system": "beta",
+    "patient_id": null,
+    "procedure_code": "99401",
+    "denial_reason": "incorrect procedure",
+    "status": "denied",
+    "submitted_at": "2025-07-01",
+    "days_since_submission": 29,
+    "rejection_reasons": [
+      "Patient ID is null or empty"
+    ],
+    "criteria_results": {
+      "status_check": "PASS",
+      "patient_id_check": "FAIL",
+      "date_check": "PASS",
+      "denial_reason_check": "PASS"
+    },
+    "classification_details": {
+      "classification": "retryable",
+      "confidence": "medium",
+      "method": "llm_mock"
+    },
+    "rejection_timestamp": "2025-08-20T15:30:43.923593",
+    "rejection_category": "MISSING_PATIENT_ID"
+  }
+]

@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Healthcare Claim Resubmission API</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
+          sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 800px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+      }
+
+      .header {
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        color: white;
+        padding: 2rem;
+        text-align: center;
+      }
+
+      .header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+        font-weight: 700;
+      }
+
+      .header p {
+        font-size: 1.1rem;
+        opacity: 0.9;
+      }
+
+      .content {
+        padding: 2rem;
+      }
+
+      .form-group {
+        margin-bottom: 1.5rem;
+      }
+
+      label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: #374151;
+      }
+
+      select {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid #d1d5db;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: border-color 0.3s;
+      }
+
+      select:focus {
+        outline: none;
+        border-color: #2563eb;
+      }
+
+      .file-upload {
+        border: 2px dashed #d1d5db;
+        border-radius: 8px;
+        padding: 2rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-bottom: 1.5rem;
+      }
+
+      .file-upload:hover {
+        border-color: #2563eb;
+        background-color: #f8fafc;
+      }
+
+      .file-upload.dragover {
+        border-color: #2563eb;
+        background-color: #eff6ff;
+      }
+
+      .file-upload.format-mismatch {
+        border-color: #dc2626;
+        background-color: #fef2f2;
+      }
+
+      .format-valid {
+        color: #166534 !important;
+        font-weight: 600;
+      }
+
+      .format-invalid {
+        color: #dc2626 !important;
+        font-weight: 600;
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.7;
+        }
+      }
+
+      .btn {
+        padding: 0.75rem 1.5rem;
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        width: 100%;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 16px rgba(37, 99, 235, 0.3);
+      }
+
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .results {
+        margin-top: 2rem;
+        padding: 1.5rem;
+        background: #f8fafc;
+        border-radius: 8px;
+        border-left: 4px solid #2563eb;
+      }
+
+      .results h3 {
+        color: #1f2937;
+        margin-bottom: 1rem;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1rem;
+      }
+
+      .stat-card {
+        background: white;
+        padding: 1rem;
+        border-radius: 8px;
+        text-align: center;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      }
+
+      .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2563eb;
+      }
+
+      .stat-label {
+        color: #6b7280;
+        font-size: 0.9rem;
+        margin-top: 0.25rem;
+      }
+
+      .claim-list {
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        margin-top: 1rem;
+        max-height: 400px;
+        overflow-y: auto;
+      }
+
+      .claim-item {
+        padding: 1rem;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .claim-item:last-child {
+        border-bottom: none;
+      }
+
+      .claim-id {
+        font-weight: 600;
+        color: #1f2937;
+      }
+
+      .claim-reason {
+        color: #6b7280;
+        font-size: 0.9rem;
+        margin-top: 0.25rem;
+      }
+
+      .status-indicator {
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+
+      .status-eligible {
+        background: #dcfce7;
+        color: #166534;
+      }
+
+      .status-rejected {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      .loading {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #2563eb;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-left: 10px;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .error {
+        background: #fee2e2;
+        color: #991b1b;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-top: 1rem;
+      }
+
+      .success {
+        background: #dcfce7;
+        color: #166534;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-top: 1rem;
+      }
+
+      .checkbox-container {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1.5rem;
+      }
+
+      .checkbox-container input[type="checkbox"] {
+        margin-right: 0.5rem;
+      }
+
+      .notification {
+        background: #fef3c7;
+        border: 1px solid #f59e0b;
+        border-radius: 8px;
+        padding: 1rem;
+        margin: 1rem 0;
+        color: #92400e;
+      }
+
+      .notification strong {
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🏥 Healthcare Claim Resubmission</h1>
+        <p>AI-Powered Insurance Claim Processing & Eligibility Analysis</p>
+      </div>
+
+      <div class="content">
+        <h2>Upload Claims Data</h2>
+
+        <div class="form-group">
+          <label>File Format</label>
+          <select id="fileFormat" onchange="updateFileUploadInfo()">
+            <option value="csv">CSV File</option>
+            <option value="json">JSON File</option>
+          </select>
+        </div>
+
+        <div class="file-upload" id="fileUpload">
+          <div>📁 Click to select file or drag and drop</div>
+          <div
+            id="fileFormatHint"
+            style="margin-top: 0.5rem; color: #6b7280; font-size: 0.9rem"
+          >
+            Expecting CSV file (.csv)
+          </div>
+          <input
+            type="file"
+            id="fileInput"
+            style="display: none"
+            accept=".csv"
+          />
+        </div>
+
+        <div class="checkbox-container">
+          <input type="checkbox" id="includeRejections" checked />
+          <label for="includeRejections"
+            >Include detailed rejection analysis</label
+          >
+        </div>
+
+        <button class="btn" onclick="uploadFile()">
+          <span id="uploadBtnText">🚀 Process Claims</span>
+          <span id="uploadLoading" class="loading" style="display: none"></span>
+        </button>
+
+        <!-- Results Section -->
+        <div id="results" style="display: none"></div>
+      </div>
+    </div>
+
+    <script>
+      // Use relative URLs when served through FastAPI, absolute for local testing
+      const API_BASE =
+        window.location.hostname === "localhost" &&
+        window.location.port === "8000"
+          ? "" // Relative URLs when served by FastAPI
+          : "http://localhost:8000"; // Absolute URLs for local file testing
+
+      // File upload functionality
+      const fileUpload = document.getElementById("fileUpload");
+      const fileInput = document.getElementById("fileInput");
+
+      fileUpload.addEventListener("click", () => fileInput.click());
+      fileUpload.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        fileUpload.classList.add("dragover");
+      });
+      fileUpload.addEventListener("dragleave", () => {
+        fileUpload.classList.remove("dragover");
+      });
+      fileUpload.addEventListener("drop", (e) => {
+        e.preventDefault();
+        fileUpload.classList.remove("dragover");
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+          const file = files[0];
+          fileInput.files = files;
+          updateFileName(file.name);
+
+          // Show immediate feedback for format mismatch
+          const selectedFormat = document.getElementById("fileFormat").value;
+          const fileName = file.name.toLowerCase();
+          const isValidFormat =
+            (selectedFormat === "csv" && fileName.endsWith(".csv")) ||
+            (selectedFormat === "json" && fileName.endsWith(".json"));
+
+          if (!isValidFormat) {
+            setTimeout(() => {
+              const formatName = selectedFormat.toUpperCase();
+              const expectedExt = selectedFormat === "csv" ? ".csv" : ".json";
+              alert(
+                `⚠️ Format Mismatch!\n\nYou selected '${formatName} File' but dropped a different file type.\nPlease drop a ${expectedExt} file or change the file format selection.`
+              );
+            }, 100);
+          }
+        }
+      });
+
+      fileInput.addEventListener("change", (e) => {
+        if (e.target.files.length > 0) {
+          const file = e.target.files[0];
+          updateFileName(file.name);
+
+          // Show immediate feedback for format mismatch
+          const selectedFormat = document.getElementById("fileFormat").value;
+          const fileName = file.name.toLowerCase();
+          const isValidFormat =
+            (selectedFormat === "csv" && fileName.endsWith(".csv")) ||
+            (selectedFormat === "json" && fileName.endsWith(".json"));
+
+          if (!isValidFormat) {
+            setTimeout(() => {
+              const formatName = selectedFormat.toUpperCase();
+              const expectedExt = selectedFormat === "csv" ? ".csv" : ".json";
+              alert(
+                `⚠️ Format Mismatch!\n\nYou selected '${formatName} File' but chose a different file type.\nPlease select a ${expectedExt} file or change the file format selection.`
+              );
+            }, 100);
+          }
+        }
+      });
+
+      function updateFileName(fileName) {
+        const selectedFormat = document.getElementById("fileFormat").value;
+        const isValidFormat =
+          (selectedFormat === "csv" &&
+            fileName.toLowerCase().endsWith(".csv")) ||
+          (selectedFormat === "json" &&
+            fileName.toLowerCase().endsWith(".json"));
+
+        const statusIcon = isValidFormat ? "✅" : "⚠️";
+        const statusClass = isValidFormat ? "format-valid" : "format-invalid";
+        const statusText = isValidFormat
+          ? "File format matches selection"
+          : "File format does not match selection!";
+
+        // Update upload area visual state
+        const uploadArea = document.getElementById("fileUpload");
+        if (isValidFormat) {
+          uploadArea.classList.remove("format-mismatch");
+        } else {
+          uploadArea.classList.add("format-mismatch");
+        }
+
+        fileUpload.innerHTML = `
+          <div>📁 Selected: ${fileName}</div>
+          <div class="${statusClass}" style="margin-top: 0.5rem; font-size: 0.9rem;">
+            ${statusIcon} ${statusText}
+          </div>
+        `;
+      }
+
+      function updateFileUploadInfo() {
+        const selectedFormat = document.getElementById("fileFormat").value;
+        const fileInput = document.getElementById("fileInput");
+        const fileFormatHint = document.getElementById("fileFormatHint");
+        const uploadArea = document.getElementById("fileUpload");
+
+        if (selectedFormat === "csv") {
+          fileInput.accept = ".csv";
+          fileFormatHint.textContent = "Expecting CSV file (.csv)";
+        } else {
+          fileInput.accept = ".json";
+          fileFormatHint.textContent = "Expecting JSON file (.json)";
+        }
+
+        // Reset file selection and styling when format changes
+        fileInput.value = "";
+        uploadArea.classList.remove("format-mismatch");
+
+        uploadArea.innerHTML = `
+          <div>📁 Click to select file or drag and drop</div>
+          <div id="fileFormatHint" style="margin-top: 0.5rem; color: #6b7280; font-size: 0.9rem">
+            ${fileFormatHint.textContent}
+          </div>
+        `;
+      }
+
+      async function uploadFile() {
+        const file = fileInput.files[0];
+        if (!file) {
+          alert("Please select a file first");
+          return;
+        }
+
+        // Get selected file format from dropdown
+        const selectedFormat = document.getElementById("fileFormat").value;
+        const fileName = file.name.toLowerCase();
+
+        // Validate file extension matches selected format
+        const isCSVFile = fileName.endsWith(".csv");
+        const isJSONFile = fileName.endsWith(".json");
+
+        if (selectedFormat === "csv" && !isCSVFile) {
+          alert(
+            "❌ File format mismatch!\n\nYou selected 'CSV File' but uploaded a non-CSV file.\nPlease either:\n• Select a .csv file, or\n• Change the file format to 'JSON File'"
+          );
+          return;
+        }
+
+        if (selectedFormat === "json" && !isJSONFile) {
+          alert(
+            "❌ File format mismatch!\n\nYou selected 'JSON File' but uploaded a non-JSON file.\nPlease either:\n• Select a .json file, or\n• Change the file format to 'CSV File'"
+          );
+          return;
+        }
+
+        // Additional validation to ensure only supported file types
+        if (!isCSVFile && !isJSONFile) {
+          alert(
+            "❌ Unsupported file type!\n\nPlease select a .csv or .json file."
+          );
+          return;
+        }
+
+        const includeRejections =
+          document.getElementById("includeRejections").checked;
+
+        setLoading(true);
+
+        try {
+          const formData = new FormData();
+          formData.append("file", file);
+          formData.append("include_rejections", includeRejections);
+
+          const endpoint = isCSVFile ? "/upload-csv" : "/upload-json";
+          const response = await fetch(`${API_BASE}${endpoint}`, {
+            method: "POST",
+            body: formData,
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+          }
+
+          const result = await response.json();
+          displayResults(result);
+        } catch (error) {
+          displayError(`Upload failed: ${error.message}`);
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      function displayResults(result) {
+        const stats = result.stats || {};
+        const eligibleClaims = result.eligible_claims || [];
+        const rejectedClaims = result.rejected_claims || [];
+
+        // Debug logging to help troubleshoot
+        console.log("API Response:", result);
+        console.log("Stats:", stats);
+        console.log("Eligible Claims Count:", eligibleClaims.length);
+        console.log("Rejected Claims Count:", rejectedClaims.length);
+
+        const resultsHTML = `
+          <div class="results">
+            <h3>🎉 Processing Results</h3>
+            
+            <div class="stats">
+              <div class="stat-card">
+                <div class="stat-number">${
+                  stats.total_claims_processed || 0
+                }</div>
+                <div class="stat-label">Total Claims</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-number">${stats.eligible_claims || 0}</div>
+                <div class="stat-label">Eligible for Resubmission</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-number">${stats.ineligible_claims || 0}</div>
+                <div class="stat-label">Rejected</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-number">${(
+                  stats.processing_time_seconds || 0
+                ).toFixed(3)}s</div>
+                <div class="stat-label">Processing Time</div>
+              </div>
+            </div>
+
+            ${
+              eligibleClaims.length !== stats.eligible_claims ||
+              rejectedClaims.length !== stats.ineligible_claims
+                ? `<div class="notification">
+                   <strong>ℹ️ Note:</strong> Showing ${
+                     eligibleClaims.length
+                   } of ${stats.eligible_claims || 0} eligible claims and ${
+                    rejectedClaims.length
+                  } of ${stats.ineligible_claims || 0} rejected claims. 
+                   ${
+                     rejectedClaims.length === 0
+                       ? "Make sure 'Include detailed rejection analysis' is checked to see rejected claims."
+                       : ""
+                   }
+                 </div>`
+                : ""
+            }
+            
+            ${
+              eligibleClaims.length > 0
+                ? `
+                <h4>✅ Eligible Claims for Resubmission (${
+                  eligibleClaims.length
+                })</h4>
+                <div class="claim-list">
+                  ${eligibleClaims
+                    .map(
+                      (claim) => `
+                      <div class="claim-item">
+                        <div>
+                          <div class="claim-id">${claim.claim_id}</div>
+                          <div class="claim-reason">${claim.recommended_changes}</div>
+                        </div>
+                        <span class="status-indicator status-eligible">ELIGIBLE</span>
+                      </div>
+                    `
+                    )
+                    .join("")}
+                </div>
+              `
+                : ""
+            }
+            
+            ${
+              rejectedClaims.length > 0
+                ? `
+                <h4>❌ Rejected Claims (${rejectedClaims.length})</h4>
+                <div class="claim-list">
+                  ${rejectedClaims
+                    .map(
+                      (claim) => `
+                      <div class="claim-item">
+                        <div>
+                          <div class="claim-id">${claim.claim_id}</div>
+                          <div class="claim-reason">${claim.rejection_reasons.join(
+                            ", "
+                          )}</div>
+                        </div>
+                        <span class="status-indicator status-rejected">REJECTED</span>
+                      </div>
+                    `
+                    )
+                    .join("")}
+                </div>
+              `
+                : ""
+            }
+          </div>
+        `;
+
+        const resultsDiv = document.getElementById("results");
+        resultsDiv.innerHTML = resultsHTML;
+        resultsDiv.style.display = "block";
+      }
+
+      function displayError(message) {
+        const resultsDiv = document.getElementById("results");
+        resultsDiv.innerHTML = `
+          <div class="error">
+            <h3>❌ Error</h3>
+            <p>${message}</p>
+          </div>
+        `;
+        resultsDiv.style.display = "block";
+      }
+
+      function setLoading(isLoading) {
+        const textElement = document.getElementById("uploadBtnText");
+        const loadingElement = document.getElementById("uploadLoading");
+
+        if (isLoading) {
+          textElement.style.display = "none";
+          loadingElement.style.display = "inline-block";
+        } else {
+          textElement.style.display = "inline";
+          loadingElement.style.display = "none";
+        }
+      }
+
+      // Initialize page
+      window.addEventListener("load", () => {
+        console.log("Page loaded. API_BASE:", API_BASE);
+        console.log("Current location:", window.location.href);
+      });
+    </script>
+  </body>
+</html>

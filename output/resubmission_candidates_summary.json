@@ -1,0 +1,43 @@
+[
+  {
+    "execution_timestamp": "2025-08-20T15:30:43.971086",
+    "runtime_seconds": 0.0,
+    "total_input_records": 9,
+    "total_eligible_claims": 4,
+    "success_rates": {
+      "ingestion_success_rate": 100.0,
+      "normalization_success_rate": 100.0,
+      "eligibility_rate": 44.44444444444444,
+      "classification_success_rate": 77.77777777777779
+    },
+    "processing_stats": {
+      "alpha_records": 5,
+      "beta_records": 4,
+      "alpha_errors": 0,
+      "beta_errors": 0,
+      "total_records_processed": 9,
+      "successful_normalizations": 9,
+      "failed_normalizations": 0,
+      "date_parsing_errors": 0,
+      "null_value_corrections": 2,
+      "total_claims_processed": 9,
+      "eligible_claims": 4,
+      "ineligible_claims": 5,
+      "status_failures": 2,
+      "patient_id_failures": 2,
+      "date_failures": 0,
+      "denial_reason_failures": 4,
+      "classification_failures": 0,
+      "total_classifications": 9,
+      "retryable_count": 4,
+      "non_retryable_count": 2,
+      "unknown_count": 2,
+      "heuristic_classifications": 0,
+      "llm_classifications": 1
+    },
+    "eligible_claims_by_source": {
+      "alpha": 3,
+      "beta": 1
+    }
+  }
+]

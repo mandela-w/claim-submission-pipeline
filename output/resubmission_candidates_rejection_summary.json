@@ -1,0 +1,20 @@
+[
+  {
+    "total_rejected": 5,
+    "rejection_categories": {
+      "MISSING_PATIENT_ID": 2,
+      "WRONG_STATUS": 2,
+      "NON_RETRYABLE_REASON": 1
+    },
+    "rejections_by_source": {
+      "alpha": 2,
+      "beta": 3
+    },
+    "common_reasons": {
+      "Patient ID is null or empty": 2,
+      "Denial reason is not retryable (classified as 'non_retryable' via known_mapping)": 2,
+      "Status is not 'denied'": 2,
+      "Denial reason is not retryable (classified as 'unknown' via null_value)": 2
+    }
+  }
+]
